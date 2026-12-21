@@ -148,6 +148,32 @@ export KEY_ALIAS='unraidcontrol'
 
 Otherwise the release build falls back to debug-signing locally.
 
+## Dependency verification
+
+Gradle verifies every artifact it downloads (jars, aars, POMs and Gradle module files) against `gradle/verification-metadata.xml` (issue #248). An artifact passes if its PGP signature was made by a key that is trusted for its group, or, when it is unsigned or its key could not be fetched, if its sha256 is listed. The trusted public keys are committed in `gradle/verification-keyring.keys` and key servers are disabled in the metadata (`<key-servers enabled="false"/>`), so a build does not depend on a key server. A changed signing key, a swapped artifact or a new dependency that is not in the file fails the build with `Dependency verification failed for configuration ...`. The Gradle distribution is pinned separately by `distributionSha256Sum`.
+
+This applies to CI, the weekly cold build, `./scripts/local-ci.sh` and local builds. The dependency submission workflow runs Gradle with verification turned off (the `gradle/actions` action sets `-Dorg.gradle.dependency.verification=off`), so it is not affected.
+
+**A Renovate or Dependabot bump that changes a dependency, plugin or the Gradle version fails CI until the metadata is updated. That is intended: someone has to look at the new artifacts and keys before they are trusted.** To update, on the PR branch, on a machine with the Android SDK and network access (key servers are used in this mode even though they are disabled in the file):
+
+```bash
+./gradlew --write-verification-metadata pgp,sha256 --export-keys \
+  --no-configuration-cache --no-build-cache --continue \
+  -I scripts/resolve-all-configurations.init.gradle \
+  novaResolveAll :app:generateApolloSources :app:assemble :app:assembleRelease \
+  :app:lintDirectDebug :app:lintStoreDebug :app:lintDirectRelease :app:lintStoreRelease :app:test
+```
+
+These are the tasks of `ci.yml` and `weekly.yml` plus every configuration (`novaResolveAll`), and the run takes a while. Gradle keeps the existing entries and adds the new ones. Then review the diff of both files before committing them with the bump:
+
+- A new `<trusted-key>` must belong to the maintainers of that group. For `com.squareup.okhttp3` and `com.squareup.okio` the only key trusted for current versions is `5DD80B0DDCCBE005F0A47FD66751E1A6E2001B8D`; the previous Block key `1D217F84...0780` is trusted only for `com.squareup` and for the okhttp 5.3.0 and okio 3.16.2 pulled in by the Apollo Gradle plugin. A different key for these groups is a reason to stop and check the release, not to accept it.
+- Prefer a `<trusting group="...">` per group over broad regular expressions or per-artifact `<pgp>` lines; narrow what Gradle generated if it is wider than needed.
+- `<sha256>` entries are for unsigned artifacts or keys that were not on a key server (`reason` says which). Check that a bump did not turn a signed artifact into an unsigned one.
+- Unused entries stay until someone removes them by hand. Remove the ones of versions that are gone, when you are in the file anyway.
+- `--export-keys` also writes `gradle/verification-keyring.gpg`; it is git-ignored, only the `.keys` file is committed.
+
+Then run `./scripts/local-ci.sh` as usual. To check that verification still bites, change one `sha256` value in the metadata: the build must fail with `Dependency verification failed`.
+
 ## Commit messages
 
 Follow **[Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)**.

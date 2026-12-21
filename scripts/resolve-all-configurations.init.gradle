@@ -1,0 +1,19 @@
+// Resolves every resolvable configuration of every project, so that
+// `--write-verification-metadata` records all artifacts a build or an IDE sync
+// can touch, not only the ones the CI tasks use (androidTest, lint, Apollo and
+// plugin classpaths). Used only for updating gradle/verification-metadata.xml,
+// see "Dependency verification" in CONTRIBUTING.md.
+allprojects {
+    tasks.register("novaResolveAll") {
+        notCompatibleWithConfigurationCache("only used to update verification metadata")
+        doLast {
+            configurations.matching { it.canBeResolved }.toList().each { c ->
+                try {
+                    c.incoming.artifactView { it.lenient(true) }.files.files
+                } catch (Exception e) {
+                    println("skip ${c.name}: ${e.message?.readLines()?.getAt(0)}")
+                }
+            }
+        }
+    }
+}

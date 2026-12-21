@@ -15,3 +15,6 @@ captures/
 
 # Superpowers brainstorm artifacts
 .superpowers/
+
+# Written by `gradle --export-keys` next to verification-keyring.keys; only the .keys file is committed
+gradle/verification-keyring.gpg
