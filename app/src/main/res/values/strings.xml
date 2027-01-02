@@ -24,7 +24,7 @@
     <string name="alert_level">Alert me about</string>
     <string name="alert_level_hint">Unraid also sends a warning each time a parity check starts.</string>
     <string name="alert_need_permission">your API key isn\'t allowed to do this (it needs %1$s)</string>
-    <string name="alerts_off">Off. NOVA does nothing in the background.</string>
+    <string name="alerts_off">Off. No scheduled checks.</string>
     <string name="alerts_on">On. NOVA checks your servers about every %1$s.</string>
     <string name="alerts_only">Alerts only</string>
     <string name="alerts_title">Alerts from your servers</string>
@@ -213,7 +213,7 @@
     <string name="edit_server">Edit server</string>
     <string name="empty_archive">Nothing archived.</string>
     <string name="empty_graphql">Empty GraphQL response</string>
-    <string name="enable_alerts_body">While this is on, NOVA asks each of your servers about every %1$s whether something needs attention: new Unraid alerts and warnings, and an array that is not started or is degraded. The checks go only to your own servers, with the API key you saved, and a read-only key is enough. They use only https addresses with a trusted certificate; a server that has only an http address is not checked. Android decides the exact time, so an alert can come late, sometimes by an hour or more while the phone is idle. Turn this off at any time and NOVA stops all background checks.</string>
+    <string name="enable_alerts_body">While this is on, NOVA asks each of your servers about every %1$s whether something needs attention: new Unraid alerts and warnings, and an array that is not started or is degraded. The checks go only to your own servers, with the API key you saved, and a read-only key is enough. They use only https addresses with a trusted certificate; a server that has only an http address is not checked. Android decides the exact time, so an alert can come late, sometimes by an hour or more while the phone is idle. Turn this off at any time to stop scheduled checks.</string>
     <string name="enable_alerts_title">Get alerts outside the app?</string>
     <string name="enabled">Enabled</string>
     <string name="enter_key">Enter the API key first</string>

@@ -1,6 +1,7 @@
 package io.github.nofuturekid.nova.data.lock
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.nofuturekid.nova.data.alerts.StallWatch
 import io.github.nofuturekid.nova.data.local.SettingsStore
 import kotlinx.coroutines.CoroutineScope
@@ -17,8 +18,13 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 /** WHY: these rules decide whether somebody holding the unlocked phone sees the servers (ADR-0052). */
+// Use Android's DataStore replacement path for repeated writes. JVM renameTo can fail on Windows.
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35])
 class AppLockTest {
     @get:Rule val stallWatch = StallWatch()
     @get:Rule val folder = TemporaryFolder()
@@ -127,10 +133,13 @@ class AppLockTest {
         lock.await(LockState.Off)
         lock.setEnabled(true)
         lock.await(LockState.Unlocked) // whoever switched it on has just authenticated
+        // The launcher stays private even while the user is authenticated inside NOVA.
+        assertTrue(runBlocking { store.widgetState.first().locked })
         newProcess().await(LockState.Locked)
 
         lock.setEnabled(false)
         lock.await(LockState.Off)
+        assertFalse(runBlocking { store.widgetState.first().locked })
         newProcess().await(LockState.Off)
     }
 }

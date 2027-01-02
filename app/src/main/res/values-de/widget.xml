@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">NOVA · Serverstatus</string>
+    <string name="widget_description">Array-Status und Speicherplatz. Manuell aktualisieren.</string>
+    <string name="widget_refresh">Serverstatus aktualisieren</string>
+    <string name="widget_age">Zeit seit der letzten Prüfung</string>
+    <string name="widget_explanation">Server auswählen. Name, Status und Kapazität sind auf dem Startbildschirm sichtbar. NOVA prüft den Server jetzt und beim Tippen auf Aktualisieren. Echte Server erfordern HTTPS.</string>
+    <string name="widget_lock_hint">Bei aktivierter App-Sperre kann ein Widget keine Serverdaten anzeigen.</string>
+    <string name="widget_add_server">Zuerst in NOVA einen Server hinzufügen oder die Demo öffnen.</string>
+    <string name="widget_locked">Durch App-Sperre ausgeblendet</string>
+    <string name="widget_configure">In den Widget-Einstellungen einen Server auswählen oder das Widget neu hinzufügen.</string>
+    <string name="widget_prompt">Zum Prüfen auf Aktualisieren tippen</string>
+    <string name="widget_queued">Aktualisierung ausstehend</string>
+    <string name="widget_loading">Server wird geprüft…</string>
+    <string name="widget_started">Array gestartet</string>
+    <string name="widget_partial">Array gestartet · Meldungen fehlen</string>
+    <string name="widget_attention">Zu beachten</string>
+    <string name="widget_parity">Paritätsvorgang</string>
+    <string name="widget_unknown">Array-Status unbekannt</string>
+    <string name="widget_no_capacity">Kapazität unbekannt</string>
+    <string name="widget_certificate">Zertifikat in NOVA prüfen</string>
+    <string name="widget_key">API-Key in NOVA prüfen</string>
+    <string name="widget_http">Dieses Widget benötigt HTTPS</string>
+</resources>

@@ -2,6 +2,7 @@ package io.github.nofuturekid.nova.data.local
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -32,6 +33,10 @@ import io.github.nofuturekid.nova.extensions.safeJsonUrl
 import io.github.nofuturekid.nova.data.model.Server
 import io.github.nofuturekid.nova.ui.theme.Density
 import io.github.nofuturekid.nova.ui.theme.ThemeMode
+import io.github.nofuturekid.nova.widget.WidgetBinding
+import io.github.nofuturekid.nova.widget.WidgetReading
+import io.github.nofuturekid.nova.widget.WidgetState
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -63,6 +68,7 @@ private object Keys {
     val AlertsLevel           = stringPreferencesKey("alerts_level")
     val AlertsUnmeteredOnly   = booleanPreferencesKey("alerts_unmetered_only")
     val AppLock               = booleanPreferencesKey("app_lock")
+    val Widgets               = stringPreferencesKey("home_widgets")
 
     fun dockerFavorites(serverId: String) = stringSetPreferencesKey("docker_favorites_$serverId")
 }
@@ -129,12 +135,18 @@ class SettingsStore internal constructor(private val ds: DataStore<Preferences>)
 
     suspend fun setPin(serverId: String, sha256: String) {
         val next = certPins.first().toMutableMap().apply { put(serverId, sha256) }
-        ds.edit { it[Keys.CertPins] = json.encodeToString(next) }
+        ds.edit { prefs ->
+            prefs[Keys.CertPins] = json.encodeToString(next)
+            prefs.resetWidgetReadings(serverId)
+        }
     }
 
     suspend fun clearPin(serverId: String) {
         val next = certPins.first().toMutableMap().apply { remove(serverId) }
-        ds.edit { it[Keys.CertPins] = json.encodeToString(next) }
+        ds.edit { prefs ->
+            prefs[Keys.CertPins] = json.encodeToString(next)
+            prefs.resetWidgetReadings(serverId)
+        }
     }
 
     /**
@@ -154,6 +166,7 @@ class SettingsStore internal constructor(private val ds: DataStore<Preferences>)
                 pin != null -> pins[serverId] = pin
             }
             prefs[Keys.CertPins] = json.encodeToString(pins.toMap())
+            prefs.resetWidgetReadings(serverId)
             // The first server becomes active. So does the first real server added while the demo
             // entry is the active one: the demo is a place to look around, not a server to stay on.
             val demoWasActive = before.any { it.id == activeId && it.isDemo }
@@ -223,6 +236,7 @@ class SettingsStore internal constructor(private val ds: DataStore<Preferences>)
     suspend fun setServers(list: List<Server>) {
         ds.edit { prefs ->
             val retained = list.mapTo(mutableSetOf()) { it.id }
+            prefs.updateWidgets { widgets -> widgets.filterValues { it.serverId in retained } }
             decodeServers(prefs).forEach {
                 if (it.id !in retained) {
                     prefs.remove(Keys.overviewLayout(it.id))
@@ -394,11 +408,68 @@ class SettingsStore internal constructor(private val ds: DataStore<Preferences>)
 
     // ── App lock ──────────────────────────────────────────────────
 
-    /** Read and written by the AppLock only (ADR-0052). */
+    /** Written by AppLock only. A home widget hides its contents while the setting is on. */
     val appLockEnabled: Flow<Boolean> = ds.data.map { it[Keys.AppLock] ?: false }
 
     suspend fun setAppLockEnabled(enabled: Boolean) {
-        ds.edit { it[Keys.AppLock] = enabled }
+        ds.edit { prefs ->
+            prefs[Keys.AppLock] = enabled
+            if (enabled) prefs.resetWidgetReadings()
+        }
+    }
+
+    // Widget selection and deletion share the transaction that updates the profiles. The
+    // preferences file is excluded from backup. Only the server id and a summary are saved.
+    private fun widgets(prefs: Preferences): Map<Int, WidgetBinding> =
+        prefs[Keys.Widgets]?.let {
+            runCatching { json.decodeFromString<Map<Int, WidgetBinding>>(it) }.getOrNull()
+        }.orEmpty()
+
+    private fun MutablePreferences.updateWidgets(
+        change: (Map<Int, WidgetBinding>) -> Map<Int, WidgetBinding>,
+    ) {
+        val next = change(widgets(this))
+        if (next.isEmpty()) remove(Keys.Widgets) else this[Keys.Widgets] = json.encodeToString(next)
+    }
+
+    private fun MutablePreferences.resetWidgetReadings(serverId: String? = null) {
+        updateWidgets { bindings ->
+            bindings.mapValues { (_, widget) ->
+                if (serverId == null || widget.serverId == serverId) {
+                    WidgetBinding(widget.serverId, UUID.randomUUID().toString())
+                } else widget
+            }
+        }
+    }
+
+    internal val widgetState: Flow<WidgetState> = ds.data.map { prefs ->
+        if (prefs[Keys.AppLock] == true) {
+            WidgetState(true, emptyList(), emptyMap(), emptyMap())
+        } else WidgetState(false, decodeServers(prefs), widgets(prefs), decodePins(prefs))
+    }
+
+    internal suspend fun bindWidget(id: Int, server: Server): WidgetBinding? {
+        var binding: WidgetBinding? = null
+        ds.edit { prefs ->
+            if (prefs[Keys.AppLock] == true || server !in decodeServers(prefs)) return@edit
+            val new = WidgetBinding(server.id, UUID.randomUUID().toString())
+            prefs.updateWidgets { it + (id to new) }
+            binding = new
+        }
+        return binding
+    }
+
+    internal suspend fun removeWidgets(ids: Set<Int>) {
+        ds.edit { prefs -> prefs.updateWidgets { it - ids } }
+    }
+
+    internal suspend fun putWidgetReading(id: Int, generation: String, reading: WidgetReading?) {
+        ds.edit { prefs ->
+            if (prefs[Keys.AppLock] == true) return@edit
+            val binding = widgets(prefs)[id] ?: return@edit
+            if (binding.generation != generation || decodeServers(prefs).none { it.id == binding.serverId }) return@edit
+            prefs.updateWidgets { it + (id to binding.copy(reading = reading)) }
+        }
     }
 
     // ── Alert state ───────────────────────────────────────────────

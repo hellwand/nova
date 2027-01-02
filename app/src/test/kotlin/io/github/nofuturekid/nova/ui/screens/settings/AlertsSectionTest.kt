@@ -70,7 +70,7 @@ import java.util.concurrent.TimeUnit
  * The real Settings, Notifications section on Robolectric, with the real settings store, the real
  * notifier and the real WorkManager test driver.
  *
- * WHY: this section is the only door to background work. These tests would fail if the switch
+ * WHY: only this section enables scheduled alert checks. These tests would fail if the switch
  * scheduled anything before Android granted the permission, if a denial left the switch on or said
  * nothing, if switching off left a job or kept talking to WorkManager, if a changed choice did not
  * reach the job, if a server without an https address looked checked, or if merely opening the
@@ -179,7 +179,7 @@ class AlertsSectionTest {
         }
     }
 
-    // WHY: the maintainer's rule is that with the switch off NOVA does nothing in the background, and
+    // WHY: with the switch off NOVA schedules no alert checks, and
     // WorkManager is initialised on demand for exactly that reason. Everything the screen reads and every
     // action that is a no-op while off must leave WorkManager uninitialised, on the production scheduler.
     @Test fun opening_the_section_with_alerts_off_does_not_initialise_workmanager() {
@@ -187,7 +187,7 @@ class AlertsSectionTest {
         val vm = AlertsViewModel(SettingsRepository(settings), AlertScheduler(ctx, settings, states, notifier), notifier, probe)
 
         show(vm)
-        waitForText("Off. NOVA does nothing in the background.")
+        waitForText("Off. No scheduled checks.")
         vm.turnOff()
         vm.setInterval(60)
         vm.setLevel(AlertLevel.AlertsOnly)
@@ -206,7 +206,7 @@ class AlertsSectionTest {
         runBlocking { settings.setServers(listOf(tower)) }
         val vm = viewModel(scheduler())
         show(vm)
-        waitForText("Off. NOVA does nothing in the background.")
+        waitForText("Off. No scheduled checks.")
 
         rule.onAllNodes(isToggleable())[0].performClick()
         waitForText("Get alerts outside the app?")
@@ -232,7 +232,7 @@ class AlertsSectionTest {
         shadowOf(nm).setNotificationsEnabled(false)
         val vm = viewModel(scheduler())
         show(vm)
-        waitForText("Off. NOVA does nothing in the background.")
+        waitForText("Off. No scheduled checks.")
 
         rule.onAllNodes(isToggleable())[0].performClick()
         waitForText("Turn on")
@@ -242,7 +242,7 @@ class AlertsSectionTest {
 
         waitForText("Android blocks notifications for NOVA", substring = true)
         rule.onNodeWithText("Open notification settings").assertExists()
-        rule.onNodeWithText("Off. NOVA does nothing in the background.").assertExists()
+        rule.onNodeWithText("Off. No scheduled checks.").assertExists()
         assertFalse(enabled())
         assertEquals(0, workManagerAsked)
         assertTrue(works().isEmpty())
@@ -252,7 +252,7 @@ class AlertsSectionTest {
         runBlocking { settings.setServers(listOf(tower)) }
         val vm = viewModel(scheduler())
         show(vm)
-        waitForText("Off. NOVA does nothing in the background.")
+        waitForText("Off. No scheduled checks.")
 
         rule.onAllNodes(isToggleable())[0].performClick()
         waitForText("Get alerts outside the app?")
@@ -266,7 +266,7 @@ class AlertsSectionTest {
     }
 
     // WHY: "switch off" has to mean off: no job, nothing left posted, and a screen that does not poke
-    // WorkManager again (that would create its database and alarm after the user said no background work).
+    // WorkManager again (that would create its database and alarm after the user declined scheduled checks).
     @Test fun switching_off_cancels_the_work_and_the_screen_makes_no_workmanager_call_afterwards() {
         val vm = viewModel(switchOnWithOneServer())
         show(vm)
@@ -274,7 +274,7 @@ class AlertsSectionTest {
         assertEquals(1, works().size)
 
         rule.onAllNodes(isToggleable())[0].performClick()
-        waitForText("Off. NOVA does nothing in the background.")
+        waitForText("Off. No scheduled checks.")
         waitUntil { works().isEmpty() }
         val askedWhenOff = workManagerAsked
 
@@ -485,7 +485,7 @@ class AlertsSectionTest {
         rule.onNodeWithText("Send test notification").performClick()
         waitUntil { entered }
         vm.turnOff()
-        waitForText("Off. NOVA does nothing in the background.")
+        waitForText("Off. No scheduled checks.")
         gate.complete(okResult(listOf(unraidNotification("n2", subject = "Disk 1 is hot", timestamp = "2026-11-13T10:00:00.000Z"))))
         rule.waitForIdle()
 

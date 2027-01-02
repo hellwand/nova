@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
- * WHY: the maintainer's rule is that background work exists only while alerts are switched on.
+ * WHY: periodic alert checks exist only while alerts are switched on.
  * These tests pin both halves of it on the real WorkManager test driver: with the switch off the
  * scheduler never even asks for WorkManager (which is initialised on demand, so asking would
  * create its database and alarm), and with it on there is exactly one unique periodic job, with

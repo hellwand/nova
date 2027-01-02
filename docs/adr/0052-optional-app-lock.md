@@ -48,3 +48,7 @@ NOVA can stop an array or a VM. Somebody who is handed the unlocked phone, or pi
 ## References
 
 - Issue hellwand/nova#323; ADR-0024 (key storage), ADR-0048 (background checks and alert taps), #376 and #383 (what an alert tap must reach).
+
+## Addendum (2027-01-02) — Home screen widget (#322)
+
+Turning on the app lock clears widget readings, hides server names and disables refresh and server shortcuts. This also applies after authentication inside NOVA because the home screen remains visible outside the app. A pending result cannot restore a reading. Turning the lock off requires a fresh check. Scheduled alert checks and their notifications continue as before (ADR-0048).

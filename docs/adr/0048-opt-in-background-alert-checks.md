@@ -96,3 +96,9 @@ What the screen adds, without changing what is notified:
 - [ADR-0017](./0017-domain-split-queries-with-lifecycle-polling.md): the foreground-only polling rule this amends.
 - [ADR-0035](./0035-apikey-store-decrypt-failure-semantics.md): a background check never resets keys.
 - [ADR-0041](./0041-host-ssl-entry-and-self-signed-local-trust.md): background trust fails closed.
+
+## Addendum (2027-01-02) — Home screen widget (#322)
+
+With alerts off, NOVA schedules no periodic checks. Selecting a server for a widget or tapping Refresh still requests one WorkManager check. It needs no notification permission and leaves the alert schedule and state untouched. It uses the same read-only probe and trust rules as alerts. HTTPS checks wait for a network. The demo and the warning for an HTTP-only server work offline.
+
+Battery Saver can delay an ordinary job even on Wi-Fi. On Android 12 and later, widget network checks request expedited work. WorkManager falls back to ordinary work if the quota runs out. Earlier versions use ordinary work to avoid starting a foreground service.

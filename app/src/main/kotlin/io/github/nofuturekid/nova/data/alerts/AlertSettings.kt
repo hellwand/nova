@@ -9,7 +9,7 @@ val DEFAULT_ALERT_LEVEL = AlertLevel.AlertsAndWarnings
 
 /**
  * The user's choices for alerts outside the app. [enabled] is false by default: until the
- * user switches it on, NOVA does no background work at all.
+ * user switches it on, NOVA schedules no periodic alert checks.
  */
 data class AlertSettings(
     val enabled: Boolean = false,

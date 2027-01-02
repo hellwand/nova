@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">NOVA · Server health</string>
+    <string name="widget_description">Array health and capacity. Refresh manually.</string>
+    <string name="widget_refresh">Refresh server status</string>
+    <string name="widget_age">Time since last reading</string>
+    <string name="widget_explanation">Choose a server. Its name, status and capacity will be visible on your home screen. NOVA checks it now and when you tap Refresh. Real servers require HTTPS.</string>
+    <string name="widget_lock_hint">Widgets cannot show server data while the app lock is enabled.</string>
+    <string name="widget_add_server">First add a server or open the demo in NOVA.</string>
+    <string name="widget_locked">Hidden by app lock</string>
+    <string name="widget_configure">Select a server in the widget settings or add the widget again.</string>
+    <string name="widget_prompt">Tap Refresh for a reading</string>
+    <string name="widget_queued">Refresh queued</string>
+    <string name="widget_loading">Checking server…</string>
+    <string name="widget_started">Array started</string>
+    <string name="widget_partial">Array started · alerts unavailable</string>
+    <string name="widget_attention">Needs attention</string>
+    <string name="widget_parity">Parity operation</string>
+    <string name="widget_unknown">Array status unavailable</string>
+    <string name="widget_no_capacity">Capacity unknown</string>
+    <string name="widget_certificate">Check the certificate in NOVA</string>
+    <string name="widget_key">Check the API key in NOVA</string>
+    <string name="widget_http">This widget requires HTTPS</string>
+</resources>

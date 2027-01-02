@@ -23,7 +23,7 @@
     <string name="alert_level">Melden bei</string>
     <string name="alert_level_hint">Unraid sendet auch bei jedem Start einer Paritätsprüfung eine Warnung.</string>
     <string name="alert_need_permission">dein API-Key darf das nicht (nötig ist %1$s)</string>
-    <string name="alerts_off">Aus. NOVA macht nichts im Hintergrund.</string>
+    <string name="alerts_off">Aus. Keine geplanten Prüfungen.</string>
     <string name="alerts_on">An. NOVA prüft deine Server etwa alle %1$s.</string>
     <string name="alerts_only">Nur Alarme</string>
     <string name="alerts_title">Meldungen von deinen Servern</string>
@@ -212,7 +212,7 @@
     <string name="edit_server">Server bearbeiten</string>
     <string name="empty_archive">Das Archiv ist leer.</string>
     <string name="empty_graphql">Leere GraphQL-Antwort</string>
-    <string name="enable_alerts_body">Solange das an ist, fragt NOVA jeden deiner Server etwa alle %1$s, ob etwas zu beachten ist: neue Alarme und Warnungen von Unraid und ein Array, das nicht gestartet oder beeinträchtigt ist. Die Anfragen gehen nur an deine eigenen Server, mit dem gespeicherten API-Key. Ein Key mit Leserechten reicht. NOVA nutzt dafür nur https-Adressen mit vertrauenswürdigem Zertifikat. Ein Server, der nur eine http-Adresse hat, wird nicht geprüft. Den genauen Zeitpunkt bestimmt Android. Eine Meldung kann deshalb spät kommen, bei ruhendem Gerät manchmal eine Stunde oder mehr. Du kannst das jederzeit ausschalten, dann beendet NOVA alle Prüfungen im Hintergrund.</string>
+    <string name="enable_alerts_body">Solange das an ist, fragt NOVA jeden deiner Server etwa alle %1$s, ob etwas zu beachten ist: neue Alarme und Warnungen von Unraid und ein Array, das nicht gestartet oder beeinträchtigt ist. Die Anfragen gehen nur an deine eigenen Server, mit dem gespeicherten API-Key. Ein Key mit Leserechten reicht. NOVA nutzt dafür nur https-Adressen mit vertrauenswürdigem Zertifikat. Ein Server, der nur eine http-Adresse hat, wird nicht geprüft. Den genauen Zeitpunkt bestimmt Android. Eine Meldung kann deshalb spät kommen, bei ruhendem Gerät manchmal eine Stunde oder mehr. Du kannst die geplanten Prüfungen jederzeit ausschalten.</string>
     <string name="enable_alerts_title">Meldungen auch außerhalb der App?</string>
     <string name="enabled">Aktiviert</string>
     <string name="enter_key">Gib zuerst den API-Key ein</string>

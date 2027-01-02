@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">NOVA · Состояние сервера</string>
+    <string name="widget_description">Состояние и ёмкость массива. Обновляется вручную.</string>
+    <string name="widget_refresh">Обновить состояние сервера</string>
+    <string name="widget_age">Время с момента проверки</string>
+    <string name="widget_explanation">Выберите сервер. Его имя, состояние и ёмкость массива будут видны на главном экране. NOVA проверит сервер сейчас и при нажатии кнопки обновления. Для реальных серверов нужен HTTPS.</string>
+    <string name="widget_lock_hint">Виджет не показывает данные сервера, пока включена блокировка приложения.</string>
+    <string name="widget_add_server">Сначала добавьте сервер или откройте деморежим в NOVA.</string>
+    <string name="widget_locked">Скрыто блокировкой приложения</string>
+    <string name="widget_configure">Выберите сервер в настройках виджета или добавьте виджет заново.</string>
+    <string name="widget_prompt">Нажмите кнопку обновления</string>
+    <string name="widget_queued">Ожидание обновления</string>
+    <string name="widget_loading">Проверка сервера…</string>
+    <string name="widget_started">Массив запущен</string>
+    <string name="widget_partial">Массив запущен · нет данных об оповещениях</string>
+    <string name="widget_attention">Требует внимания</string>
+    <string name="widget_parity">Операция с чётностью</string>
+    <string name="widget_unknown">Состояние массива неизвестно</string>
+    <string name="widget_no_capacity">Ёмкость неизвестна</string>
+    <string name="widget_certificate">Проверьте сертификат в NOVA</string>
+    <string name="widget_key">Проверьте API-ключ в NOVA</string>
+    <string name="widget_http">Виджету нужен HTTPS</string>
+</resources>

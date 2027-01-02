@@ -18,7 +18,7 @@ class TranslationCatalogTest {
 
     private fun catalog(folder: String): Map<String, Element> {
         val entries = res.resolve(folder).listFiles().orEmpty()
-            .filter { it.name == "strings.xml" || it.name.startsWith("extensions") && it.extension == "xml" }
+            .filter { it.extension == "xml" && (it.name == "strings.xml" || it.name == "widget.xml" || it.name.startsWith("extensions")) }
             .flatMap { parser.parse(it).documentElement.children() }
             .filterNot { it.getAttribute("translatable") == "false" }
         val index = entries.associateBy { it.tagName + "/" + it.getAttribute("name") }

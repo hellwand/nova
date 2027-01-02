@@ -51,6 +51,7 @@ It talks to your server through the official Unraid API (the Connect plugin's Gr
 - **Docker** — every container with status; start / stop / restart / pause, jump straight to a container's Web UI, see which have image updates and update one — or all — in a tap
 - **VMs** — VM state with start / stop / pause / resume
 - **Multiple servers** — switch between them; each remembers its own local and remote address, and NOVA can choose between them by itself
+- **[Home screen widget](./docs/home-widget.md)** — see array health, capacity and the age of the reading for one saved server per widget. Tap Refresh to check again or tap the card to open the Array tab.
 - **Alerts outside the app** — optional, off by default: NOVA checks your servers in the background and notifies you of new Unraid alerts and warnings and of an array that is not started or is degraded ([details](#alerts-outside-the-app))
 - **App lock** — optional, off by default: NOVA asks for your fingerprint, face or screen lock when it starts and after a minute in the background. It covers the screens; it does not encrypt anything ([ADR-0052](./docs/adr/0052-optional-app-lock.md))
 - **Live network speed** — upload/download on the Overview card (needs Unraid API 4.35.0 or newer); the NIC inventory sits under Settings → Network interfaces (vendor, model and link speed only with a third-party API plugin)
@@ -68,7 +69,7 @@ If something on this list (or off it) matters to you, an issue or a 👍 on an e
 
 ## Alerts outside the app
 
-NOVA can tell you about a problem on your server without you opening the app. It is **off by default**: with the switch off NOVA does nothing in the background. You switch it on under **Settings → Notifications → Alerts from your servers**.
+NOVA can tell you about a problem on your server without you opening the app. Scheduled checks are **off by default**. You switch them on under **Settings → Notifications → Alerts from your servers**. Adding or refreshing a widget runs a single check and leaves this setting unchanged.
 
 **What is checked.** For each of your servers, NOVA asks for its unread Unraid notifications and for the state of its array, and notifies you of:
 
@@ -86,7 +87,7 @@ Disk temperatures, disk errors, SMART warnings, parity checks and pools reach yo
 - An API key that can read notifications and the array: a key with the VIEWER role is enough (from the Unraid API's source code; we have not yet tried the background check with such a key on a real server). Nothing is ever changed on the server.
 - Unraid must keep the notification as unread, which it does by default ("Browser" delivery on). If you turned that off for an importance, those notifications do not reach NOVA.
 
-**What it never does.** No Google services, no push service or relay run by this project, no server plugin, no foreground service, no exact alarms, no request to ignore battery optimisation. The checks go only to your own servers. The demo server is never checked. Switching the alerts off cancels the work and removes what NOVA posted.
+**What it never does.** No Google services, no push service or relay run by this project, no server plugin, no foreground service, no exact alarms, no request to ignore battery optimisation. The checks go only to your own servers. The demo server is never checked. Switching the alerts off cancels the scheduled checks and removes what NOVA posted.
 
 **Phones that stop background work.** Some makers (Huawei, Xiaomi, Samsung and others) stop apps in the background more strictly than Android does, and the checks may then not run at all. Settings has a link to [dontkillmyapp.com](https://dontkillmyapp.com) (opened by your browser, only when you tap it) and, when Android restricts the app, a shortcut to the battery settings. On EMUI, for example, you need Battery → App launch → NOVA → Manage manually. Whether a check ran is visible in the "Last check" lines in Settings.
 
@@ -209,7 +210,7 @@ Unraid® is a registered trademark of Lime Technology, Inc. NOVA is an independe
 - **Full policy:** <https://github.com/hellwand/nova/blob/main/docs/privacy/POLICY.md>
 - **Your API key stays on your device.** It's encrypted at rest using Android Keystore via Google's Tink library, and explicitly excluded from cloud backup / device-transfer.
 - **No analytics, no telemetry, no tracking services.** The app talks to your Unraid server's API; in the GitHub (`direct`) build it also asks GitHub's API for app updates (at app start, when the app returns from the background or you come back to the main screen from Settings or the server list, when you open Settings, or on "Check now"); and it loads container icons from the URLs your own server supplies (often GitHub or a CDN).
-- **Background checks only if you switch them on.** With "Alerts from your servers" on, NOVA asks your own servers, in the background and over verified https only, for their unread alerts and warnings and their array state, as often as you chose. Nothing else is contacted for it, and with the switch off nothing runs in the background. See [Alerts outside the app](#alerts-outside-the-app).
+- **Background checks.** NOVA checks your servers on a schedule only if you enable [alerts outside the app](#alerts-outside-the-app). Setting up a [home screen widget](./docs/home-widget.md) or tapping Refresh requests one check of its server, even with alerts off. Both use verified HTTPS to read the array state and unread alerts and warnings.
 - **Update downloads** are made by your browser, not by NOVA: the update sheet opens the release's APK on GitHub, shows its SHA-256 so you can compare it with the downloaded file, and the app itself downloads and installs nothing. See [ADR-0046](./docs/adr/0046-update-via-browser-download.md).
 - **Source is the spec.** Audit, fork, run yourself — GPL v3.
 

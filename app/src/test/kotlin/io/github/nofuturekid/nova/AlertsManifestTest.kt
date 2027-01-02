@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
+import org.w3c.dom.Element
 
 /**
  * WHY: three lines in the main manifest carry promises that nothing else would notice losing.
@@ -42,9 +44,20 @@ class AlertsManifestTest {
     }
 
     @Test fun nova_declares_no_boot_receiver_service_exact_alarm_or_battery_exemption_of_its_own() {
-        // The design relies on WorkManager's own, disabled-until-needed boot receiver and on the
-        // periodic job; none of these is needed, and each would be one more thing to explain.
-        assertTrue(tags("receiver").isEmpty())
+        // Only the private home widget receiver is allowed. It must not listen for boot events.
+        val xml = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            .parse(manifest.byteInputStream())
+        val receivers = xml.getElementsByTagName("receiver")
+        assertEquals(1, receivers.length)
+        val widget = receivers.item(0) as Element
+        assertEquals(".widget.HomeWidget", widget.getAttribute("android:name"))
+        assertEquals("false", widget.getAttribute("android:exported"))
+        val actions = widget.getElementsByTagName("action")
+        assertEquals(1, actions.length)
+        assertEquals("android.appwidget.action.APPWIDGET_UPDATE", (actions.item(0) as Element).getAttribute("android:name"))
+        val provider = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            .parse(File("src/main/res/xml/home_widget_info.xml")).documentElement
+        assertEquals("0", provider.getAttribute("android:updatePeriodMillis"))
         assertTrue(tags("service").isEmpty())
         val forbidden = listOf(
             "RECEIVE_BOOT_COMPLETED", "SCHEDULE_EXACT_ALARM", "USE_EXACT_ALARM", "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",

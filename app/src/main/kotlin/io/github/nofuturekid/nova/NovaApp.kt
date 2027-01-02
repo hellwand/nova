@@ -8,6 +8,7 @@ import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
 import io.github.nofuturekid.nova.data.alerts.AlertNotifier
 import io.github.nofuturekid.nova.data.connection.AppForeground
+import io.github.nofuturekid.nova.widget.WidgetController
 import javax.inject.Inject
 
 /** Application resources for workers and formatters outside composition. Never cache resolved text. */
@@ -16,24 +17,27 @@ internal lateinit var appResources: Resources
 
 /**
  * Also WorkManager's [Configuration.Provider]: WorkManager is initialised on demand, the
- * first time alerts are switched on or a scheduled check runs, never at app start. The
+ * first time alerts are switched on, a scheduled check runs or a widget requests a reading. The
  * automatic initializer is removed in the manifest (ADR-0048).
  */
 @HiltAndroidApp
 class NovaApp : Application(), Configuration.Provider {
     @Inject lateinit var alertNotifier: AlertNotifier
     @Inject lateinit var foreground: AppForeground
+    @Inject lateinit var widgets: WidgetController
     private var channelLocales: LocaleList? = null
 
     override fun onCreate() {
         appResources = resources
         super.onCreate()
         registerActivityLifecycleCallbacks(foreground)
+        widgets.watch()
         refreshChannelLabels()
     }
 
     override fun onConfigurationChanged(newConfig: AndroidConfiguration) {
         super.onConfigurationChanged(newConfig)
+        if (channelLocales != resources.configuration.locales) widgets.localeChanged()
         refreshChannelLabels()
     }
 

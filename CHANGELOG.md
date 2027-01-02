@@ -15,6 +15,10 @@ release version + date and opens a fresh `[Unreleased]`.
 
 ## [Unreleased]
 
+### Added
+
+- **Home screen widget** — See array health, capacity and the age of the last reading for a saved server. Tap to refresh or open its Array tab. App lock hides the readings. (#322, thanks @AceAsket)
+
 ## [0.1.50] - 2027-01-02
 
 You can now arrange the Overview yourself and add optional cards to it: favorite containers, disk temperatures, session history, other saved servers, Compose projects, UPS, system log and your own JSON cards. All of these are off until you enable them under Settings → Extensions. Most of this release was written by @AceAsket. NOVA also recovers faster after an interrupted connection and shows a way out of certificate problems.

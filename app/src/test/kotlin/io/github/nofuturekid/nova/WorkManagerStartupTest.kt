@@ -18,7 +18,7 @@ import org.robolectric.Robolectric
 import org.robolectric.annotation.Config
 
 /**
- * WHY: "with alerts off NOVA does nothing in the background" has to hold for the real app, not
+ * WHY: starting NOVA with alerts off must leave WorkManager idle in the real app, not
  * just for the code of this change. Robolectric starts [NovaApp] with the merged manifest and runs
  * the App Startup provider as Android does at process start. If anything (the automatic
  * initializer coming back through a library update, someone calling WorkManager.getInstance at
